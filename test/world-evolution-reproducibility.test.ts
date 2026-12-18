@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildEvolutionRunReproducibilityRecord,
   mapOpenWorldHostToEvolutionInput,
-  runWorldEvolution,
   compareCodeUnits,
+  runWorldEvolution,
   toAnankeEvolutionState,
   toWorldEvolutionRunRequest,
 } from "../src/world-evolution-backend/public.js";
@@ -83,7 +83,6 @@ describe("world-evolution reproducibility", () => {
     const directProof = buildEvolutionRunReproducibilityRecord(adaptedRequest, fromAdapter);
     expect(first.reproducibility).toEqual(directProof);
   });
-
 
   it("changes output digest when simulation result diverges", () => {
     const input = readJson<OpenWorldHostInput>("openworld-host-input.sample.json");
