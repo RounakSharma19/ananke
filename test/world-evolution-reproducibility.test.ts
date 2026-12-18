@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { vi } from "vitest";
 import { describe, expect, it } from "vitest";
 import {
   buildEvolutionRunReproducibilityRecord,
@@ -73,6 +73,32 @@ describe("world-evolution reproducibility", () => {
     const fromAdapter = runWorldEvolution(adaptedRequest);
     const directProof = buildEvolutionRunReproducibilityRecord(adaptedRequest, fromAdapter);
     expect(first.reproducibility).toEqual(directProof);
+  });
+
+
+  it("keeps the replay proof stable when locale collation changes", () => {
+    const input = readJson<OpenWorldHostInput>("openworld-host-input.sample.json");
+    const request = {
+      input,
+      steps: 12,
+      includeDeltas: true,
+      checkpointInterval: 4,
+    };
+    const baseline = runHostDeterministicEvolutionWithReplayProof(request);
+    const collator = Intl.Collator;
+    const compare = collator.prototype.compare;
+    try {
+      vi.spyOn(collator.prototype, "compare").mockImplementation(function (this: Intl.Collator, a: string, b: string) {
+        return a === b ? 0 : a > b ? -1 : 1;
+      });
+      const changedCollation = runHostDeterministicEvolutionWithReplayProof(request);
+      expect(changedCollation.normalizedInput).toEqual(baseline.normalizedInput);
+      expect(changedCollation.run.finalSnapshot).toEqual(baseline.run.finalSnapshot);
+      expect(changedCollation.reproducibility).toEqual(baseline.reproducibility);
+    } finally {
+      vi.restoreAllMocks();
+      void compare;
+    }
   });
 
   it("changes output digest when simulation result diverges", () => {
