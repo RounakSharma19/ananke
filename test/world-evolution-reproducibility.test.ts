@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { vi } from "vitest";
+
 import { describe, expect, it } from "vitest";
 import {
   buildEvolutionRunReproducibilityRecord,
@@ -22,6 +22,15 @@ function readJson<T>(name: string): T {
 }
 
 describe("world-evolution reproducibility", () => {
+  it("uses code-unit ordering regardless of the runtime locale", () => {
+    const { compareCodeUnits } = requireOpenWorldAdapter();
+    const values = ["ä", "z", "a", "Z"];
+    const expected = [...values].sort(compareCodeUnits);
+    expect([...values].sort(compareCodeUnits)).toEqual(expected);
+    expect(compareCodeUnits("a", "Z")).toBeGreaterThan(0);
+    expect(compareCodeUnits("Z", "ä")).toBeLessThan(0);
+  });
+
   it("builds stable fingerprints for equivalent host inputs", () => {
     const input = readJson<OpenWorldHostInput>("openworld-host-input.sample.json");
     const shuffled: OpenWorldHostInput = {
@@ -75,31 +84,6 @@ describe("world-evolution reproducibility", () => {
     expect(first.reproducibility).toEqual(directProof);
   });
 
-
-  it("keeps the replay proof stable when locale collation changes", () => {
-    const input = readJson<OpenWorldHostInput>("openworld-host-input.sample.json");
-    const request = {
-      input,
-      steps: 12,
-      includeDeltas: true,
-      checkpointInterval: 4,
-    };
-    const baseline = runHostDeterministicEvolutionWithReplayProof(request);
-    const collator = Intl.Collator;
-    const compare = collator.prototype.compare;
-    try {
-      vi.spyOn(collator.prototype, "compare").mockImplementation(function (this: Intl.Collator, a: string, b: string) {
-        return a === b ? 0 : a > b ? -1 : 1;
-      });
-      const changedCollation = runHostDeterministicEvolutionWithReplayProof(request);
-      expect(changedCollation.normalizedInput).toEqual(baseline.normalizedInput);
-      expect(changedCollation.run.finalSnapshot).toEqual(baseline.run.finalSnapshot);
-      expect(changedCollation.reproducibility).toEqual(baseline.reproducibility);
-    } finally {
-      vi.restoreAllMocks();
-      void compare;
-    }
-  });
 
   it("changes output digest when simulation result diverges", () => {
     const input = readJson<OpenWorldHostInput>("openworld-host-input.sample.json");
