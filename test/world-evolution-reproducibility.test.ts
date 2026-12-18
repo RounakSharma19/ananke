@@ -6,6 +6,7 @@ import {
   buildEvolutionRunReproducibilityRecord,
   mapOpenWorldHostToEvolutionInput,
   runWorldEvolution,
+  compareCodeUnits,
   toAnankeEvolutionState,
   toWorldEvolutionRunRequest,
 } from "../src/world-evolution-backend/public.js";
@@ -23,7 +24,6 @@ function readJson<T>(name: string): T {
 
 describe("world-evolution reproducibility", () => {
   it("uses code-unit ordering regardless of the runtime locale", () => {
-    const { compareCodeUnits } = requireOpenWorldAdapter();
     const values = ["ä", "z", "a", "Z"];
     const expected = [...values].sort(compareCodeUnits);
     expect([...values].sort(compareCodeUnits)).toEqual(expected);
