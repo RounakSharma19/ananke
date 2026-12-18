@@ -1,4 +1,4 @@
-# Changelog
+# Changelog\n\n## [Unreleased]\n\n- Make OpenWorld host canonicalization and world-evolution replay proof key ordering independent of the host locale. Add regression coverage for locale-stable replay output.
 
 All notable changes to Ananke are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
