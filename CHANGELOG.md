@@ -1,4 +1,4 @@
-# Changelog\n\n## [Unreleased]\n\n- Make OpenWorld host canonicalization and world-evolution replay proof key ordering independent of the host locale. Add regression coverage for locale-stable replay output.
+# Changelog
 
 All notable changes to Ananke are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
@@ -7,6 +7,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ---
 
 ## [Unreleased]
+
+- Make OpenWorld host canonicalization and replay-proof key ordering locale independent, and add regression coverage for code-unit ordering.
 
 ## [0.5.4] — 2026-06-14
 
